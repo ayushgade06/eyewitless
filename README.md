@@ -20,7 +20,7 @@ npm install
 npm start
 ```
 
-The game asks for your key and your permission before it turns on the camera. Choose "Play without a camera" if you have neither.
+The first start also downloads Electron. The game asks for your key and your permission before it turns on the camera. Choose "Play without a camera" if you have neither.
 
 **In a browser, without a camera.** `npm run web`, then open http://127.0.0.1:5178. Press Space, or tap, to close a drawn eyelid. This version has no SDK and reads no signal, and a label says so the whole time.
 
