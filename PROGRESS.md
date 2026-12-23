@@ -25,7 +25,7 @@ All on one Windows 11 laptop, with the simulated eyelid.
 - **Drawing a change:** at most 0.1 ms.
 - **Brightness:** no story change alters the whole picture's brightness by more than 1.1% of full scale. Around the change itself (its box, with as much again on every side) the plan's limit is 2%. Two exceed it: the open door (3.4%, which the plan allows) and the murder (2.3%). The blind was at 3.1% and was redrawn.
 
-- Text contrast: 4.6 to 1 or better everywhere (needs 4.5).
+- Text contrast: 5.0 to 1 or better everywhere (needs 4.5).
 - Camera light: must be checked by eye on the laptop.
 
 ## Player results
