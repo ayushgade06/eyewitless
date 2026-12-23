@@ -54,22 +54,29 @@ export function consent(app: App): Screen {
         h('div', { class: 'pass-cols' },
           h('div', {}, h('h2', {}, 'What we read'),
             h('ul', {},
-              h('li', {}, 'Where your eyelids are, about 30 times a second. Presage’s software works this out from your camera, on this computer.'),
-              h('li', {}, 'Roughly which side of the screen you are looking at.'),
-              h('li', {}, 'We keep those numbers in memory while you play, and delete them when you leave.'))),
+              h('li', {}, 'Where your eyelids are, about 30 times a second, and roughly which side of the screen you look at.'),
+              h('li', {}, 'Presage’s software works this out from your camera, on this computer.'),
+              h('li', {}, 'We keep the numbers in memory while you play, and delete them when you leave.'))),
+          h('div', {}, h('h2', {}, 'What Presage receives'),
+            h('ul', {},
+              h('li', {}, 'Not your video, and not the positions of your face.'),
+              h('li', {}, 'Your key, internet address, and details of this computer and your usage.'),
+              h('li', {}, 'Any body measurements its software makes, which its AI provider, Anthropic, also processes. Presage does not let us switch that off, so we ask it only for your eyelids.'))),
           h('div', {}, h('h2', {}, 'What we never do'),
             h('ul', {},
               h('li', {}, 'Save or send a picture of you.'),
-              h('li', {}, 'Send anything to ourselves. Presage receives your key and how much you use, for billing.'),
-              h('li', {}, 'Measure your pulse, breathing or mood, or judge your health or honesty.')))),
+              h('li', {}, 'Send anything to ourselves. We have no server.'),
+              h('li', {}, 'Ask for your pulse, breathing or mood, or judge your health or honesty.')))),
         keyBox,
         h('label', { class: 'tick' }, adult, 'I am 18 or over.'),
-        h('label', { class: 'tick' }, agree, 'I agree to this use of my camera. I can stop at any time with Escape. ',
-          h('a', { href: 'https://presagetech.com/legal/terms-of-service', target: '_blank' }, 'Presage’s terms'), ' also apply.'),
+        h('label', { class: 'tick' }, agree, h('span', {}, 'I agree to this use of my camera, and to what Presage receives. I can stop at any time with Escape. ',
+          h('a', { href: 'https://presagetech.com/legal/terms-of-service', target: '_blank' }, 'Presage’s terms'), ' also apply.')),
         problem,
         h('div', { class: 'row' }, go, button('Play without a camera', () => playWithoutCamera(app)), button('Back', () => app.home(), 'quiet')))),
   };
 }
+
+export const changeKey = (app: App) => async (): Promise<void> => { await app.live!.bridge.keyClear(); app.go(consent); };
 
 /** Says what went wrong and what can be done about it. */
 export const trouble = (e: SourceError, retry: (app: App) => Screen) => (app: App): Screen => {
@@ -80,8 +87,9 @@ export const trouble = (e: SourceError, retry: (app: App) => Screen) => (app: Ap
         h('h1', {}, e.title),
         h('p', {}, e.message),
         h('div', { class: 'row' },
-          button('Try again', () => app.go(retry), 'primary'),
-          e.code === 2 && button('Change the key', async () => { await app.live!.bridge.keyClear(); app.go(consent); }),
+          // The same key would only be refused again.
+          e.code === 2 ? button('Change the key', changeKey(app), 'primary') : button('Try again', () => app.go(retry), 'primary'),
+          e.code === 8 && button('Change the key', changeKey(app)),
           button('Play without a camera', () => playWithoutCamera(app)),
           button('Back to the title', () => app.home(), 'quiet')))),
   };

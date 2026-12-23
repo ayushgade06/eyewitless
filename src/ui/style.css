@@ -113,15 +113,16 @@ progress::-moz-progress-bar { background: var(--lamp); }
 .title .problem { color: #fff6e0; }
 
 /* Consent */
-.pass { display: grid; gap: 1rem; width: min(60rem, 100%); padding: clamp(1.4rem, 4vmin, 2.6rem) clamp(1.7rem, 5vmin, 3.2rem); }
-.pass-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem clamp(1.4rem, 4vw, 3rem); }
+.pass { display: grid; gap: 0.8rem; width: min(74rem, 100%); padding: clamp(1.4rem, 4vmin, 2.6rem) clamp(1.7rem, 5vmin, 3.2rem); }
+.pass-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem clamp(1.4rem, 4vw, 3rem); }
 .pass ul { padding-left: 1.1em; margin-top: 0.4rem; display: grid; gap: 0.4rem; }
+.pass-cols { font-size: 0.94em; }
 .pass li::marker { color: var(--vermilion); }
 .key { display: grid; gap: 0.45rem; justify-items: start; border-block: 2px dashed var(--ink); padding-block: 0.9rem; }
 .key label:first-child { font-weight: 600; }
 input[type="password"], select { font: inherit; min-height: 2.8rem; width: min(26rem, 100%); padding: 0.3rem 0.7rem; background: #fffaf0; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 3px; }
 .tick { display: flex; gap: 0.7rem; align-items: start; cursor: pointer; }
-.tick a { margin-left: 0.25em; }
+
 input[type="checkbox"], input[type="radio"] { width: 1.35rem; height: 1.35rem; flex: none; margin: 0.15rem 0 0; accent-color: var(--vermilion); }
 
 /* Seat check and calibration */
@@ -167,7 +168,7 @@ legend { padding: 0; margin-bottom: 1rem; min-height: 2.3em; }
 .options label:hover { background: #ecd8ab; }
 .options label:has(:checked) { background: var(--paper-deep); font-weight: 600; }
 .options input { margin: 0; }
-.mark { display: inline-block; width: fit-content; padding: 0.12em 0.6em; border: 4px solid; border-radius: 5px; color: var(--vermilion); font: 1.5em/1.2 var(--display); rotate: -5deg; visibility: hidden; }
+.mark { display: inline-block; width: fit-content; padding: 0.12em 0.6em; border: 4px solid; border-radius: 5px; color: #a52614; font: 1.5em/1.2 var(--display); rotate: -5deg; visibility: hidden; }
 .mark.on { visibility: visible; animation: thump 0.18s ease-in; }
 @keyframes thump { from { scale: 1.7; opacity: 0; } }
 .mark.hidden, .mark.think { color: #0b5656; }

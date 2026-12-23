@@ -66,6 +66,9 @@ export function eyelids(app: App): Screen {
   let playing = !still;
   let last = 0;
   let showBefore = false;
+  /** Plays one blink after another, with time to read each caption. */
+  let all = false;
+  let restUntil = 0;
   let span = { from: 0, to: 1, change: 0 };
   let pts: { t: number; o: number }[] = [];
 
@@ -141,9 +144,12 @@ export function eyelids(app: App): Screen {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(50, t - last);
     last = t;
-    if (!playing) return;
+    if (!playing) {
+      if (all && restUntil && t > restUntil) { restUntil = 0; if (i + 1 < moments.length) load(i + 1); else app.go(everyoneSaw); }
+      return;
+    }
     pos = Math.min(total(), pos + dt);
-    if (pos >= total()) { playing = false; play.firstElementChild!.textContent = 'Play again'; }
+    if (pos >= total()) { playing = false; restUntil = t + 1400; play.firstElementChild!.textContent = 'Play again'; }
     paint();
   };
 
@@ -173,7 +179,10 @@ export function eyelids(app: App): Screen {
   };
   const replay = () => { pos = 0; showBefore = false; compare.firstElementChild!.textContent = 'Show before'; playing = !still; last = performance.now(); play.firstElementChild!.textContent = 'Pause'; paint(); };
 
+  const playAll = button('Play them all', () => { setAll(!all); if (all && !playing) restUntil = 1; });
+  const setAll = (on: boolean) => { all = on; playAll.firstElementChild!.textContent = on ? 'Stop playing them all' : 'Play them all'; };
   const play = button('Pause', () => {
+    setAll(false);
     if (pos >= total()) return replay();
     playing = !playing;
     play.firstElementChild!.textContent = playing ? 'Pause' : 'Play';
@@ -186,7 +195,7 @@ export function eyelids(app: App): Screen {
   const back = button('Back', () => load(i - 1));
   const where = h('span', { class: 'where' });
   const next = button('Next blink', () => { if (i + 1 < moments.length) load(i + 1); else app.go(everyoneSaw); }, 'primary');
-  scrub.addEventListener('input', () => { playing = false; play.firstElementChild!.textContent = 'Play'; pos = (Number(scrub.value) / 1000) * total(); paint(); });
+  scrub.addEventListener('input', () => { setAll(false); playing = false; play.firstElementChild!.textContent = 'Play'; pos = (Number(scrub.value) / 1000) * total(); paint(); });
 
   const onKey = (e: KeyboardEvent) => {
     if (document.querySelector('dialog[open]') || e.target === scrub) return;
@@ -214,11 +223,12 @@ export function eyelids(app: App): Screen {
         heading, caption, also,
         h('div', { class: 'verdict-line' }, mark, say),
         h('div', { class: 'row' }, next, still ? compare : play, back),
+        !still && playAll,
         button('Skip to the statement', () => app.go(statement), 'quiet')),
       h('div', { class: 'replay-tape' }, tape, !still && scrub, h('p', { class: 'small' }, drawnNote)),
       sourceLabelIfNotLive(app)),
     leave: () => { cancelAnimationFrame(raf); removeEventListener('keydown', onKey); },
-    hold: (v) => { if (v) { playing = false; play.firstElementChild!.textContent = 'Play'; } },
+    hold: (v) => { if (v) { setAll(false); playing = false; play.firstElementChild!.textContent = 'Play'; } },
     restart: eyelids,
   };
 }

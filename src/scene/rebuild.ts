@@ -16,7 +16,7 @@ export function rebuild(c: Case, s: Session): Moment[] {
   const out: Moment[] = [];
   for (const beat of c.beats) {
     const blink = s.blinks.find((b) => b.beat === beat.n && b.drawMs !== null) ?? null;
-    if (!blink && !(s.blackout ?? []).includes(beat.n)) break;
+    if (!blink && !s.blackout.includes(beat.n)) break;
     const quiet = c.quiet.find((q) => q.id === blink?.quiet) ?? null;
     const after = { ...applyChanges(state, [...beat.changes, ...(quiet?.changes ?? [])]), clock: String(beat.n) };
     out.push({ beat, quiet, blink, before: state, after });

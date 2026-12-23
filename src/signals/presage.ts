@@ -49,6 +49,8 @@ export class PresageSource implements SignalSource {
   onLandmarks: LandmarkTap | null = null;
   private sdk: InstanceType<typeof SmartSpectraSDK> | null = null;
   private events: Partial<SourceEvents> = {};
+  /** Goes up on every stop, so a start that was overtaken knows to let go of the camera. */
+  private run = 0;
   private readonly getKey: () => Promise<string>;
 
   constructor(getKey: () => Promise<string>) { this.getKey = getKey; }
@@ -57,16 +59,22 @@ export class PresageSource implements SignalSource {
 
   async start(): Promise<void> {
     await this.stop();
+    const { run } = this;
     const key = await this.getKey();
+    let stream: MediaStream;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' },
       });
     } catch (e) {
       throw cameraProblem(e instanceof Error ? e.name : '');
     }
-    const settings = this.stream.getVideoTracks()[0].getSettings();
+    if (run !== this.run) { stream.getTracks().forEach((t) => t.stop()); return; }
+    this.stream = stream;
+    // Fires when the camera is unplugged or taken away, and never because of our own stop().
+    stream.getVideoTracks()[0].addEventListener('ended', () => { if (run === this.run) this.events.error?.(cameraProblem('ended')); });
+    const settings = stream.getVideoTracks()[0].getSettings();
     const frame = { w: settings.width ?? 640, h: settings.height ?? 480 };
     const after = { sample: -Infinity, flag: -Infinity };
 
@@ -89,9 +97,10 @@ export class PresageSource implements SignalSource {
       });
       sdk.on('validationStatus', (code) => this.events.quality?.(hintFor(code)));
       sdk.on('error', (code, message, retryable) => this.events.error?.(problemFor(code, message, retryable, key)));
-      sdk.useMediaStream(this.stream);
+      sdk.useMediaStream(stream);
       await sdk.start();
     } catch (e) {
+      if (run !== this.run) return;
       await this.stop();
       const err = e as { code?: unknown; message?: string; retryable?: boolean };
       throw problemFor(typeof err.code === 'number' ? err.code : 0, err.message ?? String(e), !!err.retryable, key);
@@ -101,6 +110,7 @@ export class PresageSource implements SignalSource {
   /** Order matters: stop the SDK, destroy it, then let go of the camera. */
   async stop(): Promise<void> {
     const { sdk, stream } = this;
+    this.run++;
     this.sdk = null;
     this.stream = null;
     if (sdk) {

@@ -86,7 +86,8 @@ export class App {
       this.screen?.leave?.();
       this.screen = next(this);
       this.root.replaceChildren(this.screen.el);
-      const heading = this.screen.el.querySelector<HTMLElement>('[data-focus], h1, h2');
+      const { el } = this.screen;
+      const heading = el.querySelector<HTMLElement>('[data-focus]') ?? el.querySelector<HTMLElement>('h1, h2');
       if (heading) { if (!heading.matches('button,input,a')) heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
     };
     // Focus and state must be right even where the fade is not supported or not wanted.

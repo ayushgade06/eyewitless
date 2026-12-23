@@ -58,6 +58,9 @@ export function parseSession(text: string): Session {
   }
   if (!Array.isArray(s.blinks) || !s.blinks.every((b) => b && isNum(b.onsetMs) && [b.drawMs, b.reopenMs, b.beat, b.dataAgeMs].every(numOrNull)
     && ['committed', 'aborted', 'unarmed'].includes(b.outcome))) fail('its blinks are damaged');
+  if (![s.blackout, s.answers, s.flags, s.pauses].every(Array.isArray) || !s.blackout.every(isNum)
+    || !s.answers.every((a) => a && typeof a.id === 'string' && numOrNull(a.choice) && ['swear', 'think', 'unseen'].includes(a.confidence) && typeof a.correct === 'boolean')) fail('its answers are damaged');
+  s.eyeTest = null; // shown once, straight after the test, and never read back
   return s;
 }
 

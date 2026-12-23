@@ -104,12 +104,13 @@ function openSaved(app: App, text: string): void {
     app.go(boarding);
   };
   const simulated = saved.sourceKind === 'simulated';
-  const played = saved.blinks.some((b) => b.beat !== null);
+  const played = saved.blinks.some((b) => b.beat !== null) || saved.blackout.length > 0;
   const dialog: HTMLDialogElement = h('dialog', { class: 'menu paper' },
     h('h2', {}, 'Testimony on file'),
     h('p', {}, `${count(saved.blinks.length, 'closure')} from ${simulated ? 'a simulated eyelid' : 'a real witness'}.`),
     played && button('See behind these eyelids', () => { dialog.close(); app.session = saved; app.go(eyelids); }, 'primary'),
-    button('Watch the carriage with these blinks', watch, played ? 'plain' : 'primary'),
+    // A drawn eyelid is nobody's testimony, so only real blinks can stand in for a witness.
+    !simulated && button('Watch the carriage with these blinks', watch, played ? 'plain' : 'primary'),
     button('Close', () => dialog.close(), 'quiet'));
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);

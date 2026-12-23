@@ -54,6 +54,8 @@ export function cameraProblem(name: string): SourceError {
     ? ['The camera is blocked', 'In Windows, open Settings, then Privacy & security, then Camera, and allow desktop apps to use it.']
     : name === 'NotFoundError' || name === 'OverconstrainedError'
       ? ['No camera found', 'Plug one in and try again, or play without a camera.']
-      : ['The camera is busy', 'Close any other app that is using it, then try again.'];
+      : name === 'ended'
+        ? ['The camera stopped', 'It was unplugged, or Windows took it away. Check it and start again.']
+        : ['The camera is busy', 'Close any other app that is using it, then try again.'];
   return { code: 7, title, message, retryable: true };
 }

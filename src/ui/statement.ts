@@ -14,12 +14,12 @@ function tally(app: App): { covered: Record<AuditClass, number>; blackout: numbe
   const s = app.session!;
   const covered: Record<AuditClass, number> = { HIDDEN: 0, EDGE: 0, EXPOSED: 0, UNKNOWN: 0 };
   for (const b of s.blinks) if (b.beat !== null && b.audit) covered[b.audit]++;
-  return { covered, blackout: (s.blackout ?? []).length, changes: Object.values(covered).reduce((a, b) => a + b, 0) };
+  return { covered, blackout: s.blackout.length, changes: Object.values(covered).reduce((a, b) => a + b, 0) };
 }
 
 export function statement(app: App): Screen {
   const session = app.session!;
-  const answers = session.answers ?? [];
+  const answers = session.answers;
   const score = scoreTestimony(answers);
   const v = VERDICTS[score.verdict];
   const t = tally(app);
