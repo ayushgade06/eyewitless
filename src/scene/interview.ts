@@ -15,7 +15,7 @@ export function chooseQuestions(all: Question[], beatsDone: number, count = 8): 
   return all.filter((q) => picked.has(q)).sort((a, b) => Number(!!a.spare) - Number(!!b.spare));
 }
 
-/** Scores quiz answers about a drawing. Never uses anything read from the player's face. */
+/** Scores quiz answers about a drawing. Never uses anything read from the player’s face. */
 export function scoreTestimony(answers: Answer[]): Score {
   const sworn = answers.filter((a) => a.confidence === 'swear');
   const right = sworn.filter((a) => a.correct).length;

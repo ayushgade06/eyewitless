@@ -12,6 +12,9 @@ import type { EyeSample, SignalSource, SourceEvents } from './types.ts';
 const { MetricType, SmartSpectraSDK } = renderer;
 const { decodeMetrics } = messages;
 
+/** Chromium only, and not yet in TypeScript's DOM types. */
+declare const MediaStreamTrackProcessor: new (o: { track: MediaStreamTrack }) => { readable: ReadableStream<VideoFrame> };
+
 type Long = number | bigint | { toNumber(): number };
 const toMs = (us: Long | null | undefined): number =>
   us == null ? NaN : (typeof us === 'object' ? us.toNumber() : Number(us)) / 1000;
@@ -108,12 +111,42 @@ export class PresageSource implements SignalSource {
   }
 
   /**
-   * SDK 3.5.0 stamps frames as media time plus an offset fixed when it read the first frame, so
-   * every session's timestamps are late by a constant nobody reports. The bench needs that offset
-   * to place its own camera frames on the SDK's clock. It is a private field: null if it moves.
+   * SDK 3.5.0 stamps each frame with camera media time plus an offset it fixes when it reads its
+   * first frame. If that frame was old, every timestamp in the session is late by the same unknown
+   * amount. This reads the camera itself for a moment and works out how much.
+   * The offset is a private field of the SDK, so this gives null if it ever moves.
    */
+  async clockBiasMs(): Promise<number | null> {
+    const offsetUs = this.frameClockOffsetUs();
+    const frames = offsetUs === null ? [] : await this.watchFrames(45);
+    if (offsetUs === null || frames.length < 20) return null;
+    return offsetUs / 1000 - Math.min(...frames.map((f) => f.atMs - f.mediaUs / 1000));
+  }
+
   frameClockOffsetUs(): number | null {
-    const anchor = (this.sdk as unknown as { _frameTimestamps?: { _epochOffsetUs?: bigint } } | null)?._frameTimestamps;
+    const anchor = (this.sdk as unknown as { _frameTimestamps?: { _epochOffsetUs?: bigint | null } } | null)?._frameTimestamps;
     return typeof anchor?._epochOffsetUs === 'bigint' ? Number(anchor._epochOffsetUs) : null;
+  }
+
+  /** Reads raw camera frames alongside the SDK. `look` can inspect each one; nothing is kept. */
+  async watchFrames(limit: number, look?: (f: VideoFrame, mediaUs: number) => boolean | void): Promise<{ mediaUs: number; atMs: number }[]> {
+    const track = this.stream?.getVideoTracks()[0]?.clone();
+    if (!track) return [];
+    const reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
+    const seen: { mediaUs: number; atMs: number }[] = [];
+    try {
+      while (seen.length < limit) {
+        const { value, done } = await reader.read();
+        if (done || !value) break;
+        seen.push({ mediaUs: value.timestamp, atMs: performance.timeOrigin + performance.now() });
+        const stop = look?.(value, value.timestamp);
+        value.close();
+        if (stop) break;
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+      track.stop();
+    }
+    return seen;
   }
 }

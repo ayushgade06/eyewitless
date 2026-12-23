@@ -6,6 +6,9 @@ export const SIM_BLINK: LidShape = { closeMs: 76, shutMs: 104, openMs: 220 };
 
 export const SIM_REFS = Object.freeze({ openRef: 0.3, closedRef: 0.1, lookDown: 0.8, onsetLevel: 0.6 });
 
+/** A drawn lid has no delay to beat, so the change waits until the drawing is fully shut. */
+export const SIM_TUNING = Object.freeze({ onsetLevel: 0.05, minCommitGapMs: 690 });
+
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Openness `ms` after the lid starts to move. */
@@ -36,9 +39,15 @@ export class SimulatedSource implements SignalSource {
   async start(): Promise<void> {
     await this.stop();
     this.events.quality?.({ ok: true });
+    let last = now();
     this.timer = setInterval(() => {
       const t = now();
-      this.events.samples?.([simSample(t, this.opennessAt(t))]);
+      const batch: EyeSample[] = [];
+      // The curve is exact, so a late timer leaves no hole in the record.
+      for (let x = Math.max(last + 8, t - 250); x < t - 4; x += 8) batch.push(simSample(x, this.opennessAt(x)));
+      batch.push(simSample(t, this.opennessAt(t)));
+      last = t;
+      this.events.samples?.(batch);
     }, 8);
   }
 

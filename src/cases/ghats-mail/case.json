@@ -39,15 +39,15 @@
   "beats": [
     { "n": 1, "region": "C", "focus": [758, 490, 184, 236], "changes": [{ "layer": "tray", "set": "empty" }, { "layer": "mehraCup", "set": "red" }], "caption": "Raghu the steward served tea. Mr. Mehra has the cup with the red scalloped rim." },
     { "n": 2, "region": "C", "focus": [530, 186, 318, 220], "changes": [{ "layer": "blind", "set": "half" }], "caption": "Someone lowered the blind behind Mr. Mehra. Nobody outside can see him now." },
-    { "n": 3, "region": "R", "focus": [1546, 570, 150, 156], "changes": [{ "layer": "box", "set": "open" }], "caption": "Miss Kulkarni's specimen box came open. The vial with the red label is poison." },
+    { "n": 3, "region": "R", "focus": [1546, 570, 150, 156], "changes": [{ "layer": "box", "set": "open" }], "caption": "Miss Kulkarni’s specimen box came open. The vial with the red label is poison." },
     { "n": 4, "region": "L", "focus": [284, 576, 230, 154], "changes": [{ "layer": "violin", "set": "ajar" }], "caption": "Mr. Fernandes opened his violin case. There is no violin in it." },
     { "n": 5, "region": "R", "focus": [1546, 570, 150, 156], "changes": [{ "layer": "box", "set": "emptied" }], "caption": "The vial with the red label was taken from the box." },
     { "n": 6, "region": "C", "focus": [1130, 672, 162, 66], "changes": [{ "layer": "satheHand", "set": "bare" }], "caption": "Dr. Sathe took off his right glove. He needed his fingers for something small." },
-    { "n": 7, "region": "C", "focus": [996, 684, 82, 52], "changes": [{ "layer": "hiddenVial", "set": "shown" }], "caption": "The empty vial turned up under the edge of the doctor's own saucer." },
-    { "n": 8, "region": "C", "focus": [780, 636, 368, 96], "changes": [{ "layer": "mehraCup", "set": "blue" }, { "layer": "satheCup", "set": "red" }], "caption": "The cups changed places. The doctor's striped blue cup is now in front of Mr. Mehra." },
+    { "n": 7, "region": "C", "focus": [996, 684, 82, 52], "changes": [{ "layer": "hiddenVial", "set": "shown" }], "caption": "The empty vial turned up under the edge of the doctor’s own saucer." },
+    { "n": 8, "region": "C", "focus": [780, 636, 368, 96], "changes": [{ "layer": "mehraCup", "set": "blue" }, { "layer": "satheCup", "set": "red" }], "caption": "The cups changed places. The doctor’s striped blue cup is now in front of Mr. Mehra." },
     { "n": 9, "region": "C", "focus": [1044, 84, 82, 246], "changes": [{ "layer": "bell", "set": "cut" }], "caption": "The bell cord was cut. Nobody can call the guard." },
     { "n": 10, "region": "C", "focus": [540, 330, 296, 390], "changes": [{ "layer": "mehra", "set": "slumped" }], "caption": "Mr. Mehra drank his tea, and died." },
-    { "n": 11, "region": "C", "focus": [742, 680, 66, 48], "changes": [{ "layer": "ring", "set": "gone" }], "caption": "Someone took the emerald ring from the dead man's hand." },
+    { "n": 11, "region": "C", "focus": [742, 680, 66, 48], "changes": [{ "layer": "ring", "set": "gone" }], "caption": "Someone took the emerald ring from the dead man’s hand." },
     { "n": 12, "region": "L", "focus": [284, 576, 230, 154], "changes": [{ "layer": "violin", "set": "glint" }], "caption": "The violin case was shut again, with a glint of green at the seam. Mr. Fernandes has the ring." },
     { "n": 13, "region": "C", "focus": [1080, 320, 250, 416], "changes": [{ "layer": "sathe", "set": "gone" }, { "layer": "satheHand", "set": "gone" }], "caption": "Dr. Sathe left his seat." },
     { "n": 14, "region": "R", "focus": [1704, 166, 206, 770], "changes": [{ "layer": "door", "set": "open" }], "caption": "The carriage door stood open to the night. The doctor is gone." }
@@ -66,21 +66,21 @@
   ],
   "questions": [
     { "id": "killer", "text": "Who killed Mr. Mehra?", "options": ["Raghu, the steward", "Miss Kulkarni, the botanist", "Dr. Sathe, the physician", "Mr. Fernandes, the violinist"], "answer": 2, "needsBeat": 10 },
-    { "id": "ring", "text": "Where is Mr. Mehra's emerald ring?", "options": ["Still on his hand", "In the steward's pocket", "In the violin case", "In the specimen box"], "answer": 2, "needsBeat": 12 },
+    { "id": "ring", "text": "Where is Mr. Mehra’s emerald ring?", "options": ["Still on his hand", "In the steward’s pocket", "In the violin case", "In the specimen box"], "answer": 2, "needsBeat": 12 },
     { "id": "cap", "text": "What did the steward do with his cap?", "options": ["Took it off when he served the tea", "Dropped it by the door", "He kept it on all night"], "answer": 2, "needsBeat": null },
     { "id": "blind", "text": "What happened to the blind behind Mr. Mehra?", "options": ["Nothing", "It was lowered", "It was torn down"], "answer": 1, "needsBeat": 2 },
-    { "id": "glove", "text": "Whose hand lost its glove?", "options": ["Dr. Sathe's", "Miss Kulkarni's", "The steward's", "Nobody wore gloves"], "answer": 0, "needsBeat": 6 },
+    { "id": "glove", "text": "Whose hand lost its glove?", "options": ["Dr. Sathe’s", "Miss Kulkarni’s", "The steward’s", "Nobody wore gloves"], "answer": 0, "needsBeat": 6 },
     { "id": "moon", "text": "When did the moon go behind the hills?", "options": ["Before the tea was served", "Just before Mr. Mehra fell", "It never did"], "answer": 2, "needsBeat": null },
-    { "id": "vial", "text": "Where did the poison vial end up?", "options": ["Out of the window", "Under the doctor's saucer", "Back in its box", "In the violin case"], "answer": 1, "needsBeat": 7 },
-    { "id": "spectacles", "text": "What became of Miss Kulkarni's spectacles?", "options": ["She took them off to read", "They fell under the table", "She wore them throughout"], "answer": 2, "needsBeat": null },
+    { "id": "vial", "text": "Where did the poison vial end up?", "options": ["Out of the window", "Under the doctor’s saucer", "Back in its box", "In the violin case"], "answer": 1, "needsBeat": 7 },
+    { "id": "spectacles", "text": "What became of Miss Kulkarni’s spectacles?", "options": ["She took them off to read", "They fell under the table", "She wore them throughout"], "answer": 2, "needsBeat": null },
     { "id": "cups", "text": "Which cup was in front of Mr. Mehra when he died?", "options": ["The red one with the scalloped rim", "The blue one with the striped rim", "He had no cup"], "answer": 1, "needsBeat": 8, "spare": true },
-    { "id": "tray", "text": "What was on the steward's tray at the end?", "options": ["A teapot and a cup", "Nothing", "A folded napkin"], "answer": 1, "needsBeat": 1, "spare": true },
+    { "id": "tray", "text": "What was on the steward’s tray at the end?", "options": ["A teapot and a cup", "Nothing", "A folded napkin"], "answer": 1, "needsBeat": 1, "spare": true },
     { "id": "moustache", "text": "Who shaved off his moustache?", "options": ["Mr. Fernandes", "Mr. Mehra", "Nobody"], "answer": 2, "needsBeat": null, "spare": true },
     { "id": "box", "text": "What happened to the specimen box?", "options": ["Nothing", "It was opened", "It fell to the floor"], "answer": 1, "needsBeat": 3, "spare": true },
     { "id": "bench", "text": "Who changed seats?", "options": ["Miss Kulkarni", "Mr. Fernandes", "Neither of them"], "answer": 2, "needsBeat": null, "spare": true }
   ],
   "solution": [
-    "Dr. Sathe took the vial from the botanist's box, tipped it into his own tea, and changed the cups.",
+    "Dr. Sathe took the vial from the botanist’s box, tipped it into his own tea, and changed the cups.",
     "Mr. Fernandes killed nobody. He only robbed the dead man, and put the ring in his violin case."
   ]
 }
