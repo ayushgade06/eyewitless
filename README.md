@@ -8,7 +8,9 @@ You sit across from five passengers in the dining car of a night train from Mumb
 
 Afterwards the game shows you what happened behind your own eyelids, blink by blink, with the measurements. When it was late and your eyes were already open, it says so.
 
+<!-- status -->
 > **Status.** The game is complete and tested with synthetic signals, a simulated eyelid and the real SDK's start-up. **It has not yet been measured on a real person's blinks.** The program that does that is included (`npm run bench`), and its result belongs in [DECISIONS.md](DECISIONS.md).
+<!-- /status -->
 
 ## Play
 
@@ -66,7 +68,7 @@ None are required. `.env.example` lists two optional ones: `SMARTSPECTRA_API_KEY
 
 ## Limits
 
-- The timing has not been measured on a person (see Status).
+- The timing has been tried on very few people, if any. The status note above says exactly how far it got.
 - Some changes will arrive late and be visible. A webcam gives about 30 readings a second, and a blink is short. The game counts these and shows them.
 - Some people will notice changes anyway. That is part of the point of the Eye Test.
 - Camera play was built and tried on Windows only. It needs the internet, and uses your Presage credits.

@@ -9,6 +9,7 @@ import { Stage } from '../scene/compositor.ts';
 import type { LoggedBlink } from '../session.ts';
 import { now } from '../signals/types.ts';
 import type { App, LiveSource, Screen, ScreenFn, StoredTiming } from './app.ts';
+import { boarding } from './carriage.ts';
 import { button, download, h, wait } from './dom.ts';
 import { eyeTest, loadCabinet } from './eyetest.ts';
 import { timingPanel } from './panel.ts';
@@ -185,6 +186,14 @@ export const bench: ScreenFn = (app: App): Screen => {
       table,
       h('div', { class: 'row' },
         button('Save the results', () => download(`eyewitless-bench-${Date.now()}.json`, new Blob([JSON.stringify({ ...res, calibration: app.session!.calibration, sdk: app.live!.sdkVersion, screenHz: null }, null, 1)], { type: 'application/json' })), 'primary'),
+        // Straight into the story, with this calibration and the delay just measured.
+        button('Play the story', () => {
+          if (watcher) return;
+          const { calibration, timing } = app.session!;
+          app.newSession('live', calibration, timing);
+          staying = true; app.bench = false; app.after = null;
+          app.go(boarding);
+        }),
         button('Timing panel', () => timingPanel(app)),
         button('Start over', () => { r = null; staying = true; app.go(bench); }),
         button('Leave', () => app.home(), 'quiet')))),

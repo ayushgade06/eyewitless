@@ -27,4 +27,6 @@ Sit about 60 cm from the screen with a light in front of you.
 
 As an independent check, film your eye and the screen together with a phone in slow motion for ten blinks.
 
+"Play the story" goes straight into the game with the calibration and delay just measured.
+
 During any live game, Ctrl+Shift+T opens a panel with the reading rate, data age, commit delay and the last closure.

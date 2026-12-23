@@ -133,6 +133,11 @@ test('live screens', { concurrency: 2 }, async (t) => {
       await btn(p, 'Blink normally, 40 times').click();
       await p.getByText(/of 40 \(needs 60%\)/).waitFor({ timeout: 55_000 });
       assert.match(await p.locator('.figures').innerText(), /Not yet\. Still needed/);
+      await btn(p, 'Play the story').click();
+      await btn(p, 'Take your seat').click();
+      await p.getByText('Camera on').waitFor();
+      await becomes(p, 'window.app.watcher.labels.size >= 2', 15_000);
+      assert.equal(await eye(p, (e) => e.running), 1);
       assert.deepEqual(p.problems, []);
     }),
   ]);
