@@ -5,9 +5,10 @@ import { Compositor, Stage } from '../scene/compositor.ts';
 import { INK } from '../scene/pen.ts';
 import { OPEN_AFTER_BLINK_MS, registerPress, RESPONSE_MS, schedule, summarise, type EyeTestSummary, type TrialResult } from '../scene/eyetest.ts';
 import { now } from '../signals/types.ts';
-import { SimulatedSource } from '../signals/simulated.ts';
+import type { SimulatedSource } from '../signals/simulated.ts';
+import type { Session } from '../session.ts';
 import { sourceLabel, type App, type Screen, type ScreenFn } from './app.ts';
-import { trouble } from './consent.ts';
+import { consent, playWithoutCamera, trouble } from './consent.ts';
 import { button, h } from './dom.ts';
 import { drawLids } from './lids.ts';
 import { seat } from './seat.ts';
@@ -18,25 +19,37 @@ let cabinet: Promise<Compositor> | undefined;
 export const loadCabinet = (): Promise<Compositor> =>
   (cabinet ??= Compositor.load(Object.keys(CABINET), CABINET, null).catch((e) => { cabinet = undefined; throw e; }));
 
-/** The live camera was switched off after the story, so a live test goes back through the seat check. */
-export async function startEyeTest(app: App, back: ScreenFn = statement): Promise<void> {
+/**
+ * The test gets a session of its own, because a new camera session has a new clock and a new
+ * calibration. The finished story is put back afterwards, with the result added.
+ */
+export async function startEyeTest(app: App): Promise<void> {
   const art = await loadCabinet();
-  const test = eyeTest(art, back);
-  if (app.session!.sourceKind === 'live') { app.after = intro(test, false); app.go(seat); return; }
-  // A recording holds somebody else's blinks, so the test falls back to the key.
-  if (app.source?.kind !== 'simulated') await app.startSource(new SimulatedSource());
-  app.go(intro(test, true));
+  const story = app.session!;
+  const back: ScreenFn = (a) => {
+    story.eyeTest = (a.session !== story && a.session?.eyeTest) || story.eyeTest;
+    a.session = story;
+    a.after = null;
+    return statement(a);
+  };
+  app.after = intro(eyeTest(art, back), back, story.sourceKind === 'live' ? story.mode : 'natural');
+  // A recording holds somebody else's blinks, and the web demo has no camera, so both use the key.
+  if (story.sourceKind === 'live' && app.live) app.go(app.consented ? seat : consent);
+  else await playWithoutCamera(app);
 }
 
-const intro = (test: ScreenFn, simulated: boolean): ScreenFn => (app) => {
+const intro = (test: ScreenFn, back: ScreenFn, mode: Session['mode']): ScreenFn => (app) => {
+  const simulated = app.source!.kind === 'simulated';
+  if (!simulated) app.session!.mode = mode;
   const touch = matchMedia('(pointer: coarse)').matches;
   return {
     el: h('section', { class: 'desk' }, h('div', { class: 'note paper' },
       h('h1', {}, 'The Eye Test'),
       h('p', {}, 'Was the story just hard to follow? Here is a fair check. Twelve things in the steward’s cabinet will change, one at a time. Half change during a blink, and half while your eyes are open.'),
       simulated && h('p', {}, touch ? 'Tap the left half to blink every few seconds.' : ['Press ', h('kbd', {}, 'Space'), ' to blink every few seconds.']),
+      !simulated && mode === 'shutter' && h('p', {}, 'Blink slowly every few seconds, as you did in the carriage.'),
       h('p', {}, touch ? 'Tap the right half when you see something change.' : ['Press ', h('kbd', {}, simulated ? 'Enter' : 'Space'), ' the moment you see something change.']),
-      h('div', { class: 'row' }, button('Open the cabinet', () => app.go(test), 'primary', { 'data-focus': true }), button('Back', () => { app.after = null; void app.stopSource(); app.go(statement); }, 'quiet')))),
+      h('div', { class: 'row' }, button('Open the cabinet', () => app.go(test), 'primary', { 'data-focus': true }), button('Back', () => { void app.stopSource(); app.go(back); }, 'quiet')))),
   };
 };
 
@@ -137,7 +150,6 @@ export const eyeTest = (art: Compositor, back: ScreenFn, tuning?: Partial<Tuning
       cancelAnimationFrame(raf);
       removeEventListener('keydown', onKey);
       app.watcher = null;
-      app.after = null;
       if (source.kind === 'live' && !app.bench) void app.stopSource();
     },
   };

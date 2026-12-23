@@ -69,6 +69,6 @@ export function seat(app: App): Screen {
         h('div', { class: 'note paper' }, h('h1', {}, 'Find your seat'), hint, rate,
           h('p', { class: 'small' }, 'This mirror is live only. Nothing here is recorded.'),
           h('div', { class: 'row' }, go, other, button('Stop the camera', () => app.home(), 'quiet'))))),
-    leave: () => { gone = true; clearInterval(timer); source.onLandmarks = null; source.listen({}); video.srcObject = null; if (!keep && app.source === source) void app.stopSource(); },
+    leave: () => { gone = true; clearInterval(timer); source.onLandmarks = null; source.listen({}); video.srcObject = null; if (!keep) void app.stopSource(); },
   };
 }

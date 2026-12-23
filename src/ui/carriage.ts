@@ -127,7 +127,8 @@ export function carriage(app: App): Screen {
     smoke.classList.toggle('on', idle > SMOKE_MS);
     if (idle > PROMPT_MS && source.kind !== 'recording') whisper.textContent = source.kind === 'simulated' ? 'Press Space, or tap, to blink.' : 'Blink whenever you like.';
     if (played > LIMIT_MS && source.kind === 'live') {
-      if (story.done >= ENOUGH_BEATS) void finish(0);
+      // If nothing gets through at all, the night still has to end.
+      if (story.done >= ENOUGH_BEATS || played > 2 * LIMIT_MS) void finish(0);
       else if (!offered) offer();
     }
   }, 200);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { hintFor, problemFor, redact, VALIDATION_CODES } from '../src/signals/hints.ts';
-import { decodePacket } from '../src/signals/presage.ts';
+import { decodePacket, PresageSource } from '../src/signals/presage.ts';
 import { RecordingSource } from '../src/signals/recording.ts';
 import { SimulatedSource } from '../src/signals/simulated.ts';
 import renderer from '@smartspectra/node-sdk/renderer';
@@ -64,4 +64,20 @@ test('the simulated eyelid cannot be closed faster than the flash limit', () => 
   const s = new SimulatedSource();
   assert.equal(s.blink(), true);
   assert.equal(s.blink(), false);
+});
+
+test('a failure that nobody heard is told to the next listener, and forgotten after a stop', async () => {
+  const source = new PresageSource(async () => '');
+  const problem = problemFor(7, '', true);
+  source.listen({});
+  (source as unknown as { fail(e: unknown): void }).fail(problem);
+  const heard: unknown[] = [];
+  source.listen({ error: (e) => heard.push(e) });
+  assert.equal(heard.length, 0, 'never during the call, which may be inside a screen change');
+  await Promise.resolve();
+  assert.deepEqual(heard, [problem]);
+  await source.stop();
+  source.listen({ error: (e) => heard.push(e) });
+  await Promise.resolve();
+  assert.equal(heard.length, 1);
 });

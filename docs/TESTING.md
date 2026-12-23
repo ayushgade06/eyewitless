@@ -19,7 +19,7 @@ They use synthetic signals built from published blink timings, a made-up eye, an
 Sit about 60 cm from the screen with a light in front of you.
 
 1. `npm run bench`, enter your key, and go through the seat check and calibration.
-2. Work down the list on the right: time the screen and camera, 40 normal blinks, 30 slow blinks, 30 seconds of looking down, then the noticing check. Do the noticing check four times.
+2. Work down the list on the right: time the screen and camera, 40 normal blinks, 30 slow blinks, 30 seconds of looking down, then the noticing check. Repeat the noticing check until the table stops asking for it.
 3. The verdict appears in the table. Press "Save the results".
 4. Copy the numbers and the verdict into `DECISIONS.md`, with the sample size, whatever they are.
 

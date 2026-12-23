@@ -5,6 +5,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
+import KASE from '../../src/cases/ghats-mail/case.json' with { type: 'json' };
+import { DEFAULT_TIMING } from '../../src/blink/tuning.ts';
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 
@@ -50,3 +52,12 @@ export async function until(p: Page, name: string, act: () => Promise<unknown>, 
   for (let i = 0; i < tries && !(await btn(p, name).isVisible()); i++) { await act(); await p.waitForTimeout(gapMs); }
   await btn(p, name).waitFor({ timeout: 5000 });
 }
+
+/** A session whose whole story happened in the blackout. Made up, for tests only. */
+export const storyFile = (sourceKind: 'live' | 'simulated') => ({
+  name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    schema: 1, appVersion: 'test', sdkVersion: null, sourceKind, caseId: KASE.id, seed: 1, mode: 'natural',
+    calibration: { openRef: 0.35, closedRef: 0.08, lookDown: 0.6, onsetLevel: 0.6 }, timing: DEFAULT_TIMING,
+    samples: [[0, 0.3], [33, 0.3]], flags: [], blinks: [], blackout: KASE.beats.map((b) => b.n), pauses: [], answers: [], eyeTest: null,
+  })),
+});

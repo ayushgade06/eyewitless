@@ -63,6 +63,7 @@ test('session files are checked before use', () => {
   const broken: unknown[] = [
     'nonsense', null, 5, { ...good, schema: 2 }, { ...good, samples: [] }, { ...good, samples: [[2, 0.3], [1, 0.3]] },
     { ...good, samples: [[1, 'x'], [2, 0.3]] }, { ...good, calibration: { ...good.calibration, openRef: 0 } }, { ...good, blinks: [{ onsetMs: 'x' }] }, { ...good, timing: null },
+    { ...good, flags: [null] }, { ...good, blinks: [{ onsetMs: 1, drawMs: 2, reopenMs: 3, beat: 1, dataAgeMs: 4, outcome: 'committed', audit: 'hidden' }] },
   ];
   for (const b of broken) assert.throws(() => parseSession(typeof b === 'string' ? b : JSON.stringify(b)), /not an Eyewitless session/);
 });

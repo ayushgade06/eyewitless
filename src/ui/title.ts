@@ -94,13 +94,14 @@ export function title(app: App): Screen {
 function openSaved(app: App, text: string): void {
   const saved = parseSession(text);
   if (saved.caseId !== KASE.id) throw new Error('That session belongs to a different case.');
-  const watch = async () => {
+  const watch = () => {
     const s = app.newSession('recording', saved.calibration, saved.timing, saved.seed);
     s.mode = saved.mode === 'shutter' ? 'shutter' : 'natural';
+    // Negative when the SDK's clock ran ahead of the computer's.
     const ages = saved.blinks.flatMap((b) => (b.dataAgeMs === null ? [] : [b.dataAgeMs]));
     dialog.close();
-    await app.stopSource();
-    app.source = new RecordingSource(saved.samples, ages.length ? Math.min(200, Math.max(0, quantile(ages, 0.5) - saved.timing.cameraOffsetMs)) : 0);
+    void app.stopSource();
+    app.source = new RecordingSource(saved.samples, ages.length ? Math.min(200, Math.max(-1000, quantile(ages, 0.5) - saved.timing.cameraOffsetMs)) : 0);
     app.go(boarding);
   };
   const simulated = saved.sourceKind === 'simulated';

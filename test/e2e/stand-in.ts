@@ -11,7 +11,7 @@ import { consent } from '../../src/ui/consent.ts';
 import { title } from '../../src/ui/title.ts';
 
 const eye = {
-  gaze: 1, face: true, auto: 0, blinkAt: -Infinity, shape: NATURAL, running: 0,
+  gaze: 1, face: true, auto: 0, blinkAt: -Infinity, shape: NATURAL, running: 0, drain: 0,
   blink(slow = false) { eye.shape = slow ? SLOW : NATURAL; eye.blinkAt = now(); },
   fail: null as null | (() => void),
 };
@@ -40,7 +40,13 @@ class StandIn implements LiveSource {
       if (ready.length) this.events.samples?.(ready);
     }, 5);
   }
-  async stop(): Promise<void> { if (this.timer) { clearInterval(this.timer); this.timer = undefined; eye.running--; } }
+  async stop(): Promise<void> {
+    if (!this.timer) return;
+    clearInterval(this.timer);
+    this.timer = undefined;
+    await new Promise((r) => setTimeout(r, eye.drain)); // the real SDK can take seconds to finish
+    eye.running--;
+  }
   async clockBiasMs() { return null; }
   frameClockOffsetUs() { return null; }
   async watchFrames() { return []; }

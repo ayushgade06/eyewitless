@@ -74,7 +74,8 @@ test('a remembered key is encrypted on disk, never logged, and can be forgotten'
   assert.equal(await first.quit(), 0);
   const stored = readFileSync(join(dir, 'presage-key.bin'));
   assert.ok(!stored.includes(KEY));
-  for (const f of everyFile(dir)) { try { assert.ok(!readFileSync(f).includes(KEY), `${f} holds the key`); } catch (e) { if ((e as { code?: string }).code !== 'EBUSY') throw e; } }
+  await new Promise((r) => setTimeout(r, 1500)); // Chromium is still removing its temporary files
+  for (const f of everyFile(dir)) { try { assert.ok(!readFileSync(f).includes(KEY), `${f} holds the key`); } catch (e) { if ((e as { code?: string }).code !== 'ENOENT') throw e; } }
   const second = await launch(t, dir);
   await btn(second.page, 'Board the train').click();
   await second.page.getByText('saved on this computer, encrypted by Windows').waitFor();

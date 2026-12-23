@@ -6,7 +6,7 @@ import renderer from '@smartspectra/node-sdk/renderer';
 import messages from '@smartspectra/node-sdk/messages';
 import { sampleFromLandmarks } from '../blink/openness.ts';
 import { cameraProblem, hintFor, problemFor } from './hints.ts';
-import type { EyeSample, SignalSource, SourceEvents } from './types.ts';
+import type { EyeSample, SignalSource, SourceError, SourceEvents } from './types.ts';
 
 // Both are CommonJS, which Node can only import whole.
 const { MetricType, SmartSpectraSDK } = renderer;
@@ -55,12 +55,20 @@ export class PresageSource implements SignalSource {
 
   constructor(getKey: () => Promise<string>) { this.getKey = getKey; }
 
-  listen(events: Partial<SourceEvents>): void { this.events = events; }
+  /** What stopped this session. A screen that starts listening afterwards is told too. */
+  private failure: SourceError | null = null;
+
+  listen(events: Partial<SourceEvents>): void {
+    this.events = events;
+    if (events.error && this.failure) queueMicrotask(() => { if (this.failure) this.events.error?.(this.failure); });
+  }
+
+  private fail(e: SourceError): void { this.failure = e; this.events.error?.(e); }
 
   async start(): Promise<void> {
     await this.stop();
     const { run } = this;
-    const key = await this.getKey();
+    const key = await this.getKey().catch(() => { throw problemFor(2, 'no key', false, ''); });
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -73,7 +81,7 @@ export class PresageSource implements SignalSource {
     if (run !== this.run) { stream.getTracks().forEach((t) => t.stop()); return; }
     this.stream = stream;
     // Fires when the camera is unplugged or taken away, and never because of our own stop().
-    stream.getVideoTracks()[0].addEventListener('ended', () => { if (run === this.run) this.events.error?.(cameraProblem('ended')); });
+    stream.getVideoTracks()[0].addEventListener('ended', () => { if (run === this.run) this.fail(cameraProblem('ended')); });
     const settings = stream.getVideoTracks()[0].getSettings();
     const frame = { w: settings.width ?? 640, h: settings.height ?? 480 };
     const after = { sample: -Infinity, flag: -Infinity };
@@ -96,7 +104,7 @@ export class PresageSource implements SignalSource {
         }
       });
       sdk.on('validationStatus', (code) => this.events.quality?.(hintFor(code)));
-      sdk.on('error', (code, message, retryable) => this.events.error?.(problemFor(code, message, retryable, key)));
+      sdk.on('error', (code, message, retryable) => this.fail(problemFor(code, message, retryable, key)));
       sdk.useMediaStream(stream);
       await sdk.start();
     } catch (e) {
@@ -111,6 +119,7 @@ export class PresageSource implements SignalSource {
   async stop(): Promise<void> {
     const { sdk, stream } = this;
     this.run++;
+    this.failure = null;
     this.sdk = null;
     this.stream = null;
     if (sdk) {

@@ -2,14 +2,20 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
-import { btn, open, savedSession } from './browser.ts';
+import { btn, open, savedSession, storyFile } from './browser.ts';
 
 let site: Awaited<ReturnType<typeof open>>;
 before(async () => { site = await open(); });
 after(() => site.close());
 
-type Eye = { gaze: number; face: boolean; auto: number; blinkAt: number; running: number; blink(slow?: boolean): void; fail(): void };
+type Eye = { gaze: number; face: boolean; auto: number; blinkAt: number; running: number; drain: number; blink(slow?: boolean): void; fail(): void };
 const eye = (p: Page, f: (e: Eye) => unknown) => p.evaluate(`(${f})(window.eye)`);
+
+/** Polls from outside: the page's content policy forbids evaluating code inside it. */
+async function becomes(p: Page, expression: string, ms = 5000): Promise<void> {
+  for (const end = Date.now() + ms; Date.now() < end; await p.waitForTimeout(100)) if (await p.evaluate(expression)) return;
+  assert.fail(`never became true: ${expression}`);
+}
 
 async function board(p: Page): Promise<void> {
   await btn(p, 'Turn on the camera').waitFor();
@@ -46,7 +52,7 @@ test('live screens', { concurrency: 2 }, async (t) => {
       await eye(p, (e) => { e.face = true; });
       await p.locator('.blind:not(.down)').waitFor({ state: 'attached' });
       await btn(p, 'Give your statement').waitFor({ timeout: 60_000 });
-      await p.waitForFunction('window.eye.running === 0', undefined, { timeout: 3000 }); // camera off as soon as the story ends
+      await becomes(p, 'window.eye.running === 0', 3000); // camera off as soon as the story ends
       await btn(p, 'Give your statement').click();
       for (let i = 1; i <= 8; i++) { await p.getByText(`Question ${i} of 8`).waitFor(); await btn(p, 'I didn’t see').click(); }
       await p.getByText('Each dot is one reading of your eyes').waitFor();
@@ -67,7 +73,7 @@ test('live screens', { concurrency: 2 }, async (t) => {
       await btn(p, 'Watch the carriage with these blinks').click();
       await btn(p, 'Take your seat').click();
       await p.getByText('Recorded witness. Not a live camera.').waitFor();
-      await p.waitForFunction('window.app.watcher.engine.blinks.length >= 2', undefined, { timeout: 30_000 });
+      await becomes(p, 'window.app.watcher.engine.blinks.length >= 2', 30_000);
       assert.deepEqual(p.problems, []);
     }),
     t.test('a camera failure in the middle says so and offers a way on', async () => {
@@ -77,10 +83,35 @@ test('live screens', { concurrency: 2 }, async (t) => {
       await p.getByText('Look at the lamp.').waitFor();
       await eye(p, (e) => e.fail());
       await p.getByRole('heading', { name: 'The camera stopped' }).waitFor();
-      await p.waitForFunction('window.eye.running === 0');
+      await becomes(p, 'window.eye.running === 0');
       await btn(p, 'Play without a camera').click();
       await btn(p, 'Take your seat').click();
       await p.getByText('Simulated eyelid.').waitFor();
+      assert.deepEqual(p.problems, []);
+    }),
+    t.test('a camera still shutting down does not come back on after the player leaves', async () => {
+      const p = await site.page({ live: true });
+      await btn(p, 'Board the train').click();
+      await board(p);
+      await p.getByText('Sit still for 25 seconds.').waitFor();
+      await eye(p, (e) => { e.drain = 2000; });
+      await p.keyboard.press('Escape');
+      await btn(p, 'Start this part again').click();
+      await btn(p, 'Stop the camera').click();
+      await btn(p, 'Board the train').waitFor();
+      await p.waitForTimeout(3000);
+      assert.equal(await eye(p, (e) => e.running), 0);
+      assert.equal(await p.evaluate('window.app.source'), null);
+      assert.deepEqual(p.problems, []);
+    }),
+    t.test('the Eye Test after an opened live session still asks for consent', async () => {
+      const p = await site.page({ live: true });
+      await p.getByLabel('Saved session file').setInputFiles(storyFile('live'));
+      await btn(p, 'See behind these eyelids').click();
+      await btn(p, 'Skip to the statement').click();
+      await btn(p, 'Try the Eye Test').click();
+      await board(p); // checks that the camera is off until both boxes are ticked
+      await becomes(p, 'window.eye.running === 1');
       assert.deepEqual(p.problems, []);
     }),
     t.test('leaving the seat check turns the camera off', async () => {
@@ -89,7 +120,7 @@ test('live screens', { concurrency: 2 }, async (t) => {
       await board(p);
       await p.keyboard.press('Escape');
       await btn(p, 'Turn off the camera and leave').click();
-      await p.waitForFunction('window.eye.running === 0');
+      await becomes(p, 'window.eye.running === 0');
       await btn(p, 'Board the train').waitFor();
       assert.deepEqual(p.problems, []);
     }),

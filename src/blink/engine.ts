@@ -129,6 +129,8 @@ export class BlinkEngine {
     }
 
     // Closing: commit while the eye is still on its way down or already shut.
+    // The menu may have opened, or the night ended, since the lids began to move.
+    if (!ready) { this.finish('unarmed', null); return false; }
     const falling = prev === undefined || o <= prev.o - FLAT;
     if (!falling && o >= this.t.shutLevel) {
       this.finish('aborted', this.sawStale ? 'late' : 'rising');

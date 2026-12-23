@@ -1,10 +1,12 @@
-import { calibrate } from '../blink/calibrate.ts';
+import { calibrate, quantile } from '../blink/calibrate.ts';
+import { TUNING } from '../blink/tuning.ts';
 import { INK } from '../scene/pen.ts';
-import type { App, LiveSource, Screen } from './app.ts';
+import type { App, LiveSource, Screen, ScreenFn } from './app.ts';
 import { boarding } from './carriage.ts';
 import { trouble } from './consent.ts';
 import { button, h, wait } from './dom.ts';
 import { seat } from './seat.ts';
+import { now } from '../signals/types.ts';
 
 type Step = 'open' | 'down' | 'closed' | 'blink';
 const STEPS: { id: Step; ms: number; settle: number; say: string }[] = [
@@ -24,10 +26,12 @@ export function calibration(app: App): Screen {
   const punches = h('ol', { class: 'punches', 'aria-hidden': true }, STEPS.map(() => h('li')));
   let step: Step | null = null;
   let gone = false;
+  const ages: number[] = [];
   let hi = 0, lo = Infinity, light = 1, aim = 0;
 
   source.listen({
     samples: (b) => {
+      ages.push(now() - b.at(-1)!.tMs);
       for (const s of b) {
         if (!s.facePresent) continue;
         if (step) got[step].push(s.ear);
@@ -85,10 +89,12 @@ export function calibration(app: App): Screen {
     say.textContent = 'I know your eyes now.';
     const timing = await app.timing(source);
     if (gone) return;
-    // The Eye Test keeps the session it came from.
-    if (app.session && app.after) { app.session.calibration = result.value; app.session.timing = timing; } else app.newSession('live', result.value, timing);
+    app.newSession('live', result.value, timing);
     kept = true;
-    app.go(app.after ?? boarding);
+    const next = app.after ?? boarding;
+    // The engine refuses readings older than this, so say so now and not after minutes of nothing.
+    const late = quantile(ages, 0.5) + timing.cameraOffsetMs;
+    app.go(late > TUNING.maxDataAgeMs - 10 ? behind(late, next) : next);
   };
   let kept = false;
   void run();
@@ -99,6 +105,14 @@ export function calibration(app: App): Screen {
     restart: seat,
   };
 }
+
+const behind = (ms: number, next: ScreenFn) => (app: App): Screen => ({
+  el: h('section', { class: 'desk' }, h('div', { class: 'note paper', role: 'alert' },
+    h('h1', {}, 'Your camera is running late'),
+    h('p', {}, `Each picture of your eyes takes about ${Math.round(ms)} thousandths of a second to arrive. By then a blink is almost over, so the story may hardly move.`),
+    h('p', {}, 'Close other programs that use the camera, put a light in front of you, and try again.'),
+    h('div', { class: 'row' }, button('Back to my seat', () => app.go(seat), 'primary'), button('Carry on anyway', () => app.go(next)), button('Leave the train', () => app.home(), 'quiet')))),
+});
 
 const retry = (hint: string) => (app: App): Screen => ({
   el: h('section', { class: 'desk' }, h('div', { class: 'note paper', role: 'alert' },

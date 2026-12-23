@@ -1,9 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_TIMING } from '../../src/blink/tuning.ts';
-import { SIM_REFS } from '../../src/signals/simulated.ts';
-import { btn, open, savedSession, until } from './browser.ts';
+import { btn, open, savedSession, storyFile, until } from './browser.ts';
 
 let site: Awaited<ReturnType<typeof open>>;
 before(async () => { site = await open(); });
@@ -93,12 +91,8 @@ test('the web demo, from title to statement, with the keyboard alone', { concurr
     }),
     t.test('Eye Test: every change noticed, and a false alarm counted', async () => {
       const p = await site.page();
-      // A session whose whole story happened in the blackout, opened from a file.
-      const session = {
-        schema: 1, appVersion: 'test', sdkVersion: null, sourceKind: 'simulated', caseId: kase.id, seed: 1, mode: 'natural', calibration: SIM_REFS,
-        timing: DEFAULT_TIMING, samples: [[0, 0.3], [33, 0.3]], flags: [], blinks: [], blackout: kase.beats.map((b: { n: number }) => b.n), pauses: [], answers: [], eyeTest: null,
-      };
-      await p.getByLabel('Saved session file').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(session)) });
+      // Another person's live session: their eyes must not be used to judge the key.
+      await p.getByLabel('Saved session file').setInputFiles(storyFile('live'));
       await btn(p, 'See behind these eyelids').click();
       await p.getByText('Lights out').waitFor();
       await btn(p, 'Skip to the statement').click();
@@ -123,6 +117,12 @@ test('the web demo, from title to statement, with the keyboard alone', { concurr
       assert.match(text, /You noticed 6 of 6\.[\s\S]*You noticed 6 of 6\./);
       assert.match(text, /reported one change that never happened/);
       assert.match(text, /simulated blinks/);
+      await btn(p, 'Done').click();
+      const { session } = await savedSession(p);
+      assert.equal(session.sourceKind, 'live', 'the story is still there');
+      assert.equal(session.calibration.openRef, 0.35);
+      assert.equal(session.eyeTest.falseAlarms, 1);
+      assert.equal(session.samples.length, 2, 'the test did not write into the story');
       assert.deepEqual(p.problems, []);
     }),
   ]);

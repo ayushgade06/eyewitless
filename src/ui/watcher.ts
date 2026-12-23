@@ -105,11 +105,11 @@ export class Watcher {
 
   private keep(list: number[], v: number): void { list.push(v); if (list.length > 150) list.shift(); }
 
-  /** A short dropout is not worth a freeze. Before the first good second, neither is anything else. */
+  /** A short dropout is not worth a freeze, and the first good second needs longer to arrive. */
   private watchFreeze(): void {
     const paused = this.engine.state === 'paused';
     if (!paused) { this.wasArmed = true; this.pausedSince = 0; } else this.pausedSince ||= now();
-    const freeze = !!this.problem || (paused && this.wasArmed && now() - this.pausedSince > 300);
+    const freeze = !!this.problem || (paused && now() - this.pausedSince > (this.wasArmed ? 300 : 3000));
     if (freeze === this.isFrozen) return;
     if (!freeze && paused) return;
     this.isFrozen = freeze;

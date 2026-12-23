@@ -122,6 +122,14 @@ test('shutter mode waits until the eye has been shut a while, and ignores quick 
   }
 });
 
+test('a menu opened while the eyes are shut stops the change', () => {
+  const tr = trace({ durMs: 5000, blinks: [2000], shape: SLOW });
+  const e = new BlinkEngine({ calibration, mode: 'shutter' });
+  // Ready when the lids start to fall, and not once they are down.
+  for (const s of tr.samples) assert.equal(e.push([s], s.tMs + 45, s.tMs < 2180), false);
+  assert.equal(e.blinks[0].outcome, 'unarmed');
+});
+
 test('audit classes and offsets', () => {
   const tr = trace({ durMs: 4000, blinks: [2000], fps: 60 });
   const s = raw(tr.samples);

@@ -39,7 +39,7 @@ export interface Screen {
 }
 export type ScreenFn = (app: App) => Screen;
 
-/** Rough time from draw to light leaving the panel. Only its sum with the camera offset matters. */
+/** Rough time from draw to light leaving the panel. The audit uses only its sum with the camera offset. The engine uses the camera offset alone, so a slower panel makes it a little too careful. */
 const DISPLAY_MS = 8;
 export interface StoredTiming { loopMs: number; at: string }
 
@@ -52,11 +52,15 @@ export class App {
   session: Session | null = null;
   watcher: Watcher | null = null;
   bench = false;
+  /** Set by the consent screen, and forgotten on the way back to the title. */
+  consented = false;
   /** Where the camera flow leads: the story, the bench, or the Eye Test. */
   after: ScreenFn | null = null;
   title!: ScreenFn;
   private screen: Screen | null = null;
   private stopping: Promise<void> = Promise.resolve();
+  /** Goes up whenever the source is dropped, so a start that was overtaken never turns the camera on. */
+  private turn = 0;
   private menu: HTMLDialogElement | null = null;
 
   constructor(root: HTMLElement, live: LiveKit | null) { this.root = root; this.live = live; }
@@ -116,15 +120,21 @@ export class App {
   /** Lets go of the camera. Safe to call at any time; the next start waits for it. */
   stopSource(): Promise<void> {
     const s = this.source;
+    this.turn++;
     this.source = null;
     if (s) this.stopping = this.stopping.then(() => s.stop()).catch((e) => console.error(e));
     return this.stopping;
   }
 
-  async startSource(s: SignalSource): Promise<void> {
-    await this.stopSource();
+  /** False if the player left, or something else started, before this could. */
+  async startSource(s: SignalSource): Promise<boolean> {
+    const stopped = this.stopSource();
+    const { turn } = this;
+    if (s.kind === 'live') await stopped; // the last camera session has to let go first
+    if (turn !== this.turn) return false;
     this.source = s;
     await s.start();
+    return turn === this.turn;
   }
 
   home(): void {
@@ -132,6 +142,7 @@ export class App {
     this.sound.stopNight();
     this.session = null;
     this.after = null;
+    this.bench = this.consented = false;
     this.go(this.title);
   }
 

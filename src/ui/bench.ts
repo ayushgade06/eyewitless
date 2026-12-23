@@ -67,7 +67,7 @@ async function measureLoop(source: LiveSource, stage: Stage): Promise<Results['l
   const delays: number[] = [];
   for (const d of draws) {
     // The two levels, taken where neither can be in doubt.
-    const pre = frames.filter((f) => f.t > d - 250 && f.t <= d + biasMs);
+    const pre = frames.filter((f) => f.t > d + biasMs - 250 && f.t <= d + biasMs);
     const post = frames.filter((f) => f.t > d + biasMs + 350 && f.t <= d + biasMs + FLASH_MS);
     if (pre.length < 3 || post.length < 3) continue;
     const [a, b] = [mean(pre), mean(post)];
@@ -80,6 +80,7 @@ async function measureLoop(source: LiveSource, stage: Stage): Promise<Results['l
 }
 
 export const bench: ScreenFn = (app: App): Screen => {
+  staying = false;
   const res = (r ??= fresh());
   const source = app.source as LiveSource;
   const slot = h('div', { class: 'frame' });
@@ -185,8 +186,8 @@ export const bench: ScreenFn = (app: App): Screen => {
       h('div', { class: 'row' },
         button('Save the results', () => download(`eyewitless-bench-${Date.now()}.json`, new Blob([JSON.stringify({ ...res, calibration: app.session!.calibration, sdk: app.live!.sdkVersion, screenHz: null }, null, 1)], { type: 'application/json' })), 'primary'),
         button('Timing panel', () => timingPanel(app)),
-        button('Start over', () => { r = null; app.go(bench); }),
-        button('Leave', () => { app.bench = false; app.home(); }, 'quiet')))),
+        button('Start over', () => { r = null; staying = true; app.go(bench); }),
+        button('Leave', () => app.home(), 'quiet')))),
     leave: () => { gone = true; if (!staying) void app.stopSource(); },
     noMenu: true,
   };

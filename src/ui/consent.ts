@@ -6,9 +6,9 @@ import { boarding } from './carriage.ts';
 import { SimulatedSource, SIM_REFS } from '../signals/simulated.ts';
 
 export async function playWithoutCamera(app: App): Promise<void> {
+  const next = app.bench ? boarding : app.after ?? boarding;
   app.newSession('simulated', { ...SIM_REFS });
-  await app.startSource(new SimulatedSource());
-  app.go(boarding);
+  if (await app.startSource(new SimulatedSource())) app.go(next);
 }
 
 export function consent(app: App): Screen {
@@ -41,6 +41,7 @@ export function consent(app: App): Screen {
       key.value = '';
       hasKey = true;
     }
+    app.consented = true;
     app.go(seat);
   }, 'primary');
   go.disabled = true;
