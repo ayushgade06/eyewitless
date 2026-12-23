@@ -1,0 +1,17 @@
+# never public: strategy, keys, faces, private sessions
+HACKATHON_PROJECT_PLAN.md
+SUBMISSION_PRIVATE.md
+.env
+.env.*
+!.env.example
+*.key
+*.mp4
+*.mov
+*.webm
+sessions/
+eyewitless-session-*.json
+eyewitless-bench-*.json
+node_modules/
+dist/
+out/
+*.log
