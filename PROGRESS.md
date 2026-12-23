@@ -19,7 +19,11 @@ As of 23 December 2026. "Done" means built and checked as described. Anything th
 
 ## Measurements
 
-<!-- soak -->
+All on one Windows 11 laptop, with the simulated eyelid.
+
+- **Ten games in a row, in one page:** no errors. Memory after clean-up went from 2.6 MB after the first game to 2.8 MB after the tenth. 11 frames in 146 seconds took longer than 33 ms (the longest 69 ms), while other programs were busy.
+- **Drawing a change:** at most 0.1 ms.
+- **Brightness:** no story change alters the whole picture's brightness by more than 1.1% of full scale. Around the change itself (its box, with as much again on every side) the plan's limit is 2%. Two exceed it: the open door (3.4%, which the plan allows) and the murder (2.3%). The blind was at 3.1% and was redrawn.
 
 - Text contrast: 4.6 to 1 or better everywhere (needs 4.5).
 - Camera light: must be checked by eye on the laptop.

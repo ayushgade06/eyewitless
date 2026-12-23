@@ -332,8 +332,8 @@ export const ART: Record<string, Record<string, Art>> = {
   background: { still: background },
   rain: { on: L([1340, 190, 310, 300], window3Rain), off: blank([1340, 190, 310, 300]) },
   blind: {
-    up: L([530, 186, 320, 60], (p) => p.shape(rect(540, 194, 298, 30, 6), C.lamp, 5)),
-    half: L([530, 186, 320, 230], (p) => p.shape(rect(540, 194, 298, 172, 4), C.lamp, 5).line('M542 236h294M542 280h294M542 324h294', 4, C.brass).line('M689 368v22', 4).fill(circle(689, 396, 8), C.ink)),
+    up: L([530, 186, 320, 60], (p) => p.shape(rect(540, 194, 298, 30, 6), C.brass, 5)),
+    half: L([530, 186, 320, 230], (p) => p.shape(rect(540, 194, 298, 172, 4), C.brass, 5).line('M542 226h294M542 258h294M542 290h294M542 322h294', 8, C.maroon).line('M689 368v22', 4).fill(circle(689, 396, 8), C.ink)),
   },
   door: { shut: L([1700, 160, 220, 790], door(false)), open: L([1700, 160, 220, 790], door(true)) },
   picture: { hills: picture(false), ship: picture(true) },
