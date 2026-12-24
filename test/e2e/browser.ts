@@ -32,7 +32,7 @@ export async function open(): Promise<{ browser: Browser; page(o?: BrowserContex
       const page = Object.assign(await context.newPage(), { problems: [] as string[] });
       page.setDefaultTimeout(60_000);
       page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') page.problems.push(m.text()); });
-      page.on('pageerror', (e) => page.problems.push(String(e.stack)));
+      page.on('pageerror', (e) => page.problems.push(`${e.name}: ${e.message}\n${e.stack}`));
       await page.goto(`${base}/${isLive ? 'live' : 'web'}/${hash}`);
       return page;
     },

@@ -96,7 +96,8 @@ export class App {
     };
     // Focus and state must be right even where the fade is not supported or not wanted.
     if (!this.screen || calm() || !document.startViewTransition) swap();
-    else document.startViewTransition(swap);
+    // A quick player overtakes the fade. The browser then calls it off, which is not an error.
+    else document.startViewTransition(swap).ready.catch(() => {});
   }
 
   newSession(kind: SourceKind, calibration: Calibration, timing: Timing = { ...DEFAULT_TIMING }, seed = Math.floor(Math.random() * 1e9)): Session {
