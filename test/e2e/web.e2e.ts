@@ -20,6 +20,10 @@ test('the web demo, from title to statement, with the keyboard alone', { concurr
       await p.keyboard.press('Enter');
       await p.getByText('Simulated eyelid. No camera, no Presage signal.').waitFor();
       await until(p, 'Give your statement', () => p.keyboard.press('Space'));
+      // A player who is still blinking must not skip the next screens.
+      for (let i = 0; i < 3; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(200); }
+      assert.equal(await btn(p, 'Give your statement').isVisible(), true);
+      await p.keyboard.press('Tab');
       await p.keyboard.press('Enter');
       for (let i = 1; i <= 8; i++) {
         await p.getByText(`Question ${i} of 8`).waitFor();
@@ -78,12 +82,12 @@ test('the web demo, from title to statement, with the keyboard alone', { concurr
       const first = await shot();
       await p.keyboard.press('Escape');
       await btn(p, 'Carry on').waitFor();
-      for (let i = 0; i < 2; i++) { await p.locator('.theatre').dispatchEvent('keydown'); await p.waitForTimeout(300); }
+      for (let i = 0; i < 2; i++) { await p.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))); await p.waitForTimeout(800); }
       assert.equal(await shot(), first, 'nothing changes while paused');
       await btn(p, 'Carry on').click();
-      await p.keyboard.press('Space');
-      await p.waitForTimeout(600);
-      assert.notEqual(await shot(), first, 'and it goes on afterwards');
+      let moved = false;
+      for (let i = 0; i < 5 && !moved; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(800); moved = await shot() !== first; }
+      assert.ok(moved, 'and it goes on afterwards');
       await p.keyboard.press('Escape');
       await btn(p, 'Leave the train').click();
       await btn(p, 'Board the train').waitFor();
@@ -117,6 +121,8 @@ test('the web demo, from title to statement, with the keyboard alone', { concurr
       assert.match(text, /You noticed 6 of 6\.[\s\S]*You noticed 6 of 6\./);
       assert.match(text, /reported one change that never happened/);
       assert.match(text, /simulated blinks/);
+      await p.keyboard.press('Space');
+      await p.waitForTimeout(300);
       await btn(p, 'Done').click();
       const { session } = await savedSession(p);
       assert.equal(session.sourceKind, 'live', 'the story is still there');

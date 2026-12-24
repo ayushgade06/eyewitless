@@ -12,7 +12,8 @@ export function lightsUp(app: App): Screen {
       h('p', {}, 'Mr. Mehra the jeweller is dead, and his ring is gone. You sat across from all of it.'),
       h('p', {}, 'The inspector has eight questions. For each one, say how sure you are.'),
       live && h('p', { class: 'small' }, 'Your camera is off now.'),
-      h('div', { class: 'row' }, button('Give your statement', () => app.go(interview), 'primary', { 'data-focus': true })))),
+      // Focus stays on the heading: a player still pressing Space to blink must not press this.
+      h('div', { class: 'row' }, button('Give your statement', () => app.go(interview), 'primary')))),
   };
 }
 

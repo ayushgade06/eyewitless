@@ -187,6 +187,6 @@ const outcome = (s: EyeTestSummary, simulated: boolean, back: ScreenFn): ScreenF
       exposed + unknown > 0 && h('p', {}, `Left out of the first group: ${exposed} that came while your eyes were open and ${unknown} we could not place. You noticed ${seen} of those.`),
       h('p', {}, s.falseAlarms ? `You also reported ${s.falseAlarms === 1 ? 'one change' : `${s.falseAlarms} changes`} that never happened.` : 'You reported nothing that did not happen.'),
       h('p', { class: 'small' }, simulated ? 'These were simulated blinks, so this result says nothing about real ones. One short game is not a study.' : 'One person and twelve changes is a demonstration, not a study.'),
-      h('div', { class: 'row' }, button('Done', () => app.go(back), 'primary', { 'data-focus': true })))),
+      h('div', { class: 'row' }, button('Done', () => app.go(back), 'primary')))),
   };
 };
