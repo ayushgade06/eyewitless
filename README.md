@@ -17,14 +17,15 @@ Afterwards the game shows you what happened behind your own eyelids, blink by bl
 **With your eyes, on Windows.** You need [Node.js](https://nodejs.org) 22.18 or later, a webcam, and a [Presage key](https://physiology.presagetech.com/).
 
 ```
-git clone <this repository> && cd eyewitless
+git clone https://github.com/ayushgade06/eyewitless.git
+cd eyewitless
 npm install
 npm start
 ```
 
 The first start also downloads Electron. The game asks for your key and your permission before it turns on the camera. Choose "Play without a camera" if you have neither.
 
-**In a browser, without a camera.** `npm run web`, then open http://127.0.0.1:5178. Press Space, or tap, to close a drawn eyelid. This version has no SDK and reads no signal, and a label says so the whole time.
+**In a browser, without a camera.** [Play the demo](https://ayushgade06.github.io/eyewitless/), or run `npm run web` and open http://127.0.0.1:5178. Press Space, or tap, to close a drawn eyelid. This version has no SDK and reads no signal, and a label says so the whole time.
 
 ## The problem
 
